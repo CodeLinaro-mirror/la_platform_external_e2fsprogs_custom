@@ -1,6 +1,6 @@
 LOCAL_PATH := $(call my-dir)
 
-libext2_blkid_src_files := \
+libext2_blkid_blocks_src_files := \
 	cache.c \
 	dev.c \
 	devname.c \
@@ -15,13 +15,13 @@ libext2_blkid_src_files := \
 	version.c \
 
 
-libext2_blkid_shared_libraries := libext2_uuid
+libext2_blkid_blocks_shared_libraries := libext2_uuid_blocks
 
-libext2_blkid_system_shared_libraries := libc
+libext2_blkid_blocks_system_shared_libraries := libc
 
-libext2_blkid_c_includes := external/e2fsprogs/lib
+libext2_blkid_blocks_c_includes := external/e2fsprogs_blocks/lib
 
-libext2_blkid_cflags := -O2 -g -W -Wall -fno-strict-aliasing \
+libext2_blkid_blocks_cflags := -O2 -g -W -Wall -fno-strict-aliasing \
 	-DHAVE_UNISTD_H \
 	-DHAVE_ERRNO_H \
 	-DHAVE_NETINET_IN_H \
@@ -43,7 +43,7 @@ libext2_blkid_cflags := -O2 -g -W -Wall -fno-strict-aliasing \
         -DHAVE_SYS_PARAM_H \
 	-DHAVE_SYSCONF
 
-libext2_blkid_cflags_linux := \
+libext2_blkid_blocks_cflags_linux := \
 	-DHAVE_LINUX_FD_H \
 	-DHAVE_SYS_PRCTL_H \
 	-DHAVE_LSEEK64 \
@@ -51,28 +51,28 @@ libext2_blkid_cflags_linux := \
 
 include $(CLEAR_VARS)
 
-LOCAL_SRC_FILES := $(libext2_blkid_src_files)
-LOCAL_SYSTEM_SHARED_LIBRARIES := $(libext2_blkid_system_shared_libraries)
-LOCAL_SHARED_LIBRARIES := $(libext2_blkid_shared_libraries)
-LOCAL_C_INCLUDES := $(libext2_blkid_c_includes)
-LOCAL_CFLAGS := $(libext2_blkid_cflags) $(libext2_blkid_cflags_linux) -fno-strict-aliasing
+LOCAL_SRC_FILES := $(libext2_blkid_blocks_src_files)
+LOCAL_STATIC_LIBRARIES := $(libext2_blkid_blocks_shared_libraries) $(libext2_blkid_blocks_system_shared_libraries)
+LOCAL_C_INCLUDES := $(libext2_blkid_blocks_c_includes)
+LOCAL_CFLAGS := $(libext2_blkid_blocks_cflags) $(libext2_blkid_blocks_cflags_linux) -fno-strict-aliasing
 LOCAL_PRELINK_MODULE := false
-LOCAL_MODULE := libext2_blkid
+LOCAL_MODULE := libext2_blkid_blocks
 LOCAL_MODULE_TAGS := optional
 
-include $(BUILD_SHARED_LIBRARY)
+include $(BUILD_STATIC_LIBRARY)
 
 include $(CLEAR_VARS)
 
-LOCAL_SRC_FILES := $(libext2_blkid_src_files)
-LOCAL_SHARED_LIBRARIES := $(addsuffix _host, $(libext2_blkid_shared_libraries))
-LOCAL_C_INCLUDES := $(libext2_blkid_c_includes)
+LOCAL_SRC_FILES := $(libext2_blkid_blocks_src_files)
+LOCAL_SHARED_LIBRARIES := $(addsuffix _host, $(libext2_blkid_blocks_shared_libraries))
+LOCAL_C_INCLUDES := $(libext2_blkid_blocks_c_includes)
 ifeq ($(HOST_OS),linux)
-LOCAL_CFLAGS := $(libext2_blkid_cflags) $(libext2_blkid_cflags_linux)
+LOCAL_CFLAGS := $(libext2_blkid_blocks_cflags) $(libext2_blkid_blocks_cflags_linux)
 else
-LOCAL_CFLAGS := $(libext2_blkid_cflags)
+LOCAL_CFLAGS := $(libext2_blkid_blocks_cflags)
 endif
-LOCAL_MODULE := libext2_blkid_host
+LOCAL_MODULE := libext2_blkid_blocks_host
 LOCAL_MODULE_TAGS := optional
+
 
 include $(BUILD_HOST_SHARED_LIBRARY)

@@ -180,7 +180,7 @@ static void print_extent_info(struct fiemap_extent *fm_extent, int cur_ex,
 }
 
 static int filefrag_fiemap(int fd, int blk_shift, int *num_extents,
-			   ext2fs_struct_stat *st)
+			   ext2fs_struct_stat *st, blk_list* file_blk_list, int bs)
 {
 	char buf[16384];
 	struct fiemap *fiemap = (struct fiemap *)buf;
@@ -195,6 +195,11 @@ static int filefrag_fiemap(int fd, int blk_shift, int *num_extents,
 	int tot_extents = 0, n = 0;
 	int last = 0;
 	int rc;
+
+	if(NULL == file_blk_list){
+		printf("filefrag_fiemap received null input");
+		return -1;
+	}
 
 	memset(fiemap, 0, sizeof(struct fiemap));
 
@@ -216,6 +221,11 @@ static int filefrag_fiemap(int fd, int blk_shift, int *num_extents,
 				fiemap_incompat_printed = 1;
 			}
 			return rc;
+		}
+
+		if(fiemap->fm_mapped_extents > MAX_BLK_LIST_ENTRIES){
+			printf("file has more mapped extents (%d) than expected (%d)", fiemap->fm_mapped_extents, MAX_BLK_LIST_ENTRIES);
+			return -1;
 		}
 
 		/* If 0 extents are returned, then more ioctls are not needed */
@@ -240,6 +250,9 @@ static int filefrag_fiemap(int fd, int blk_shift, int *num_extents,
 				print_extent_info(&fm_ext[i], n, expected,
 						  blk_shift, st);
 
+			file_blk_list->blk_list[i].location = (fm_ext[i].fe_physical >> blk_shift) * bs;
+			file_blk_list->blk_list[i].len = (fm_ext[i].fe_length >> blk_shift) * bs;
+
 			expected = fm_ext[i].fe_physical + fm_ext[i].fe_length;
 			if (fm_ext[i].fe_flags & FIEMAP_EXTENT_LAST)
 				last = 1;
@@ -251,6 +264,7 @@ static int filefrag_fiemap(int fd, int blk_shift, int *num_extents,
 	} while (last == 0);
 
 	*num_extents = tot_extents;
+	file_blk_list->num_entries = tot_extents;
 
 	return 0;
 }
@@ -330,7 +344,7 @@ static int filefrag_fibmap(int fd, int blk_shift, int *num_extents,
 	return count;
 }
 
-static void frag_report(const char *filename)
+static void frag_report(const char *filename, blk_list* file_blk_list)
 {
 	static struct statfs fsinfo;
 	ext2fs_struct_stat st;
@@ -414,7 +428,7 @@ static void frag_report(const char *filename)
 		       numblocks == 1 ? "" : "s", 1 << blk_shift);
 
 	if (force_bmap ||
-	    filefrag_fiemap(fd, blk_shift, &num_extents, &st) != 0) {
+	    filefrag_fiemap(fd, blk_shift, &num_extents, &st, file_blk_list, fsinfo.f_bsize) != 0) {
 		expected = filefrag_fibmap(fd, blk_shift, &num_extents,
 					   &st, numblocks, is_ext2);
 		if (expected < 0) {
@@ -455,6 +469,16 @@ int main(int argc, char**argv)
 {
 	char **cpp;
 	int c;
+	int i, count = 0, blk_count = 0;
+	__u64 j;
+
+	FILE *block_list_file;
+	FILE *input_file_list;
+	size_t written_objects, line_len;
+	blk_list file_blk_list, blk_list_output;
+	int read_bytes;
+	__u32 ind;
+	char * line = NULL;
 
 	while ((c = getopt(argc, argv, "Bb::eksvxX")) != EOF)
 		switch (c) {
@@ -515,10 +539,53 @@ int main(int argc, char**argv)
 			usage(argv[0]);
 			break;
 		}
-	if (optind == argc)
+	if (optind != argc - 2)
 		usage(argv[0]);
-	for (cpp=argv+optind; *cpp; cpp++)
-		frag_report(*cpp);
+
+	input_file_list=fopen(argv[optind], "r+");
+	if (NULL == input_file_list){
+		exit(1);
+	}
+
+	block_list_file=fopen(argv[optind+1], "w");
+	if (NULL == block_list_file){
+		fclose(input_file_list);
+		exit(1);
+	}
+
+	memset(&blk_list_output,0, sizeof(blk_list));
+
+	while ((read_bytes = getline(&line, &line_len, input_file_list)) != -1 && line != NULL) {
+
+		line[strlen(line) - 1] = 0;
+
+		printf("file: %s\n", line);
+		memset(&file_blk_list, 0, sizeof(blk_list));
+		frag_report(line, &file_blk_list);
+
+		if(file_blk_list.num_entries <= MAX_BLK_LIST_ENTRIES - blk_list_output.num_entries){
+			for(ind = 0; ind < file_blk_list.num_entries; ind++){
+				blk_list_output.blk_list[blk_list_output.num_entries + ind] = file_blk_list.blk_list[ind];
+			}
+			blk_list_output.num_entries += file_blk_list.num_entries;
+			continue;
+		} else {
+			written_objects = fwrite(&blk_list_output, sizeof(blk_list), 1, block_list_file);
+		if(written_objects < 1){
+				printf("failed to write to output file\n");
+				break;
+			}
+			blk_list_output = file_blk_list;
+		}
+		}
+
+	written_objects = fwrite(&blk_list_output, sizeof(blk_list), 1, block_list_file);
+	if(written_objects < 1){
+		printf("failed to write to output file\n");
+	}
+
+	fclose(block_list_file);
+	fclose(input_file_list);
 	return 0;
 }
 #endif

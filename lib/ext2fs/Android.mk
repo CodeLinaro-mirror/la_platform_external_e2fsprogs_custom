@@ -1,6 +1,6 @@
 LOCAL_PATH := $(call my-dir)
 
-libext2fs_src_files := \
+libext2fs_blocks_src_files := \
 	ext2_err.c \
 	alloc.c \
 	alloc_sb.c \
@@ -45,6 +45,7 @@ libext2fs_src_files := \
 	inode.c \
 	io_manager.c \
 	ismounted.c \
+	imager.c \
 	link.c \
 	llseek.c \
 	lookup.c \
@@ -56,6 +57,7 @@ libext2fs_src_files := \
 	openfs.c \
 	progress.c \
 	punch.c \
+	qcow2.c \
 	rbtree.c \
 	read_bb.c \
 	read_bb_file.c \
@@ -70,19 +72,19 @@ libext2fs_src_files := \
 	version.c
 
 # get rid of this?!
-libext2fs_src_files += test_io.c
+libext2fs_blocks_src_files += test_io.c
 
-libext2fs_shared_libraries := \
-	libext2_com_err \
-	libext2_uuid \
-	libext2_blkid \
-	libext2_e2p
+libext2fs_blocks_shared_libraries := \
+	libext2_com_err_blocks \
+	libext2_uuid_blocks \
+	libext2_blkid_blocks \
+	libext2_e2p_blocks
 
-libext2fs_system_shared_libraries := libc
+libext2fs_blocks_system_shared_libraries := libc
 
-libext2fs_c_includes := external/e2fsprogs/lib
+libext2fs_blocks_c_includes := external/e2fsprogs_blocks/lib
 
-libext2fs_cflags := -O2 -g -W -Wall \
+libext2fs_blocks_cflags := -O2 -g -W -Wall \
 	-DHAVE_UNISTD_H \
 	-DHAVE_ERRNO_H \
 	-DHAVE_NETINET_IN_H \
@@ -104,7 +106,7 @@ libext2fs_cflags := -O2 -g -W -Wall \
         -DHAVE_SYS_PARAM_H \
 	-DHAVE_SYSCONF
 
-libext2fs_cflags_linux := \
+libext2fs_blocks_cflags_linux := \
 	-DHAVE_LINUX_FD_H \
 	-DHAVE_SYS_PRCTL_H \
 	-DHAVE_LSEEK64 \
@@ -112,28 +114,28 @@ libext2fs_cflags_linux := \
 
 include $(CLEAR_VARS)
 
-LOCAL_SRC_FILES := $(libext2fs_src_files)
-LOCAL_SYSTEM_SHARED_LIBRARIES := $(libext2fs_system_shared_libraries)
-LOCAL_SHARED_LIBRARIES := $(libext2fs_shared_libraries)
-LOCAL_C_INCLUDES := $(libext2fs_c_includes)
-LOCAL_CFLAGS := $(libext2fs_cflags) $(libext2fs_cflags_linux)
+LOCAL_SRC_FILES := $(libext2fs_blocks_src_files)
+LOCAL_STATIC_LIBRARIES := $(libext2fs_blocks_shared_libraries) \
+                          $(libext2fs_blocks_system_shared_libraries)
+LOCAL_C_INCLUDES := $(libext2fs_blocks_c_includes)
+LOCAL_CFLAGS := $(libext2fs_blocks_cflags) $(libext2fs_blocks_cflags_linux)
 LOCAL_PRELINK_MODULE := false
-LOCAL_MODULE := libext2fs
+LOCAL_MODULE := libext2fs_blocks
 LOCAL_MODULE_TAGS := optional
 
-include $(BUILD_SHARED_LIBRARY)
+include $(BUILD_STATIC_LIBRARY)
 
 include $(CLEAR_VARS)
 
-LOCAL_SRC_FILES := $(libext2fs_src_files)
-LOCAL_SHARED_LIBRARIES := $(addsuffix _host, $(libext2fs_shared_libraries))
-LOCAL_C_INCLUDES := $(libext2fs_c_includes)
+LOCAL_SRC_FILES := $(libext2fs_blocks_src_files)
+LOCAL_SHARED_LIBRARIES := $(addsuffix _host, $(libext2fs_blocks_shared_libraries))
+LOCAL_C_INCLUDES := $(libext2fs_blocks_c_includes)
 ifeq ($(HOST_OS),linux)
-LOCAL_CFLAGS := $(libext2fs_cflags) $(libext2fs_cflags_linux)
+LOCAL_CFLAGS := $(libext2fs_blocks_cflags) $(libext2fs_blocks_cflags_linux)
 else
-LOCAL_CFLAGS := $(libext2fs_cflags)
+LOCAL_CFLAGS := $(libext2fs_blocks_cflags)
 endif
-LOCAL_MODULE := libext2fs_host
+LOCAL_MODULE := libext2fs_blocks_host
 LOCAL_MODULE_TAGS := optional
 
 include $(BUILD_HOST_SHARED_LIBRARY)

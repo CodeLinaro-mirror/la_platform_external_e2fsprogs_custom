@@ -1,6 +1,6 @@
 LOCAL_PATH := $(call my-dir)
 
-libext2_uuid_src_files := \
+libext2_uuid_blocks_src_files := \
 	clear.c \
 	compare.c \
 	copy.c \
@@ -13,9 +13,9 @@ libext2_uuid_src_files := \
 	uuid_time.c
 
 
-libext2_uuid_c_includes := external/e2fsprogs/lib
+libext2_uuid_blocks_c_includes := external/e2fsprogs_blocks/lib
 
-libext2_uuid_cflags := -O2 -g -W -Wall \
+libext2_uuid_blocks_cflags := -O2 -g -W -Wall \
 	-DHAVE_INTTYPES_H \
 	-DHAVE_UNISTD_H \
 	-DHAVE_ERRNO_H \
@@ -42,26 +42,26 @@ libext2_uuid_cflags := -O2 -g -W -Wall \
         -DHAVE_SYS_PARAM_H \
 	-DHAVE_SYSCONF
 
-libext2_uuid_system_shared_libraries := libc
+libext2_uuid_blocks_system_shared_libraries := libc
 
 include $(CLEAR_VARS)
 
-LOCAL_SRC_FILES := $(libext2_uuid_src_files)
-LOCAL_C_INCLUDES := $(libext2_uuid_c_includes)
-LOCAL_CFLAGS := $(libext2_uuid_cflags)
-LOCAL_SYSTEM_SHARED_LIBRARIES := $(libext2_uuid_system_shared_libraries)
-LOCAL_MODULE := libext2_uuid
+LOCAL_SRC_FILES := $(libext2_uuid_blocks_src_files)
+LOCAL_C_INCLUDES := $(libext2_uuid_blocks_c_includes)
+LOCAL_CFLAGS := $(libext2_uuid_blocks_cflags)
+LOCAL_STATIC_LIBRARIES := $(libext2_uuid_blocks_system_shared_libraries)
+LOCAL_MODULE := libext2_uuid_blocks
 LOCAL_MODULE_TAGS := optional
 LOCAL_PRELINK_MODULE := false
 
-include $(BUILD_SHARED_LIBRARY)
+include $(BUILD_STATIC_LIBRARY)
 
 include $(CLEAR_VARS)
 
-LOCAL_SRC_FILES := $(libext2_uuid_src_files)
-LOCAL_C_INCLUDES := $(libext2_uuid_c_includes)
-LOCAL_CFLAGS := $(libext2_uuid_cflags)
-LOCAL_MODULE := libext2_uuid_host
+LOCAL_SRC_FILES := $(libext2_uuid_blocks_src_files)
+LOCAL_C_INCLUDES := $(libext2_uuid_blocks_c_includes)
+LOCAL_CFLAGS := $(libext2_uuid_blocks_cflags)
+LOCAL_MODULE := libext2_uuid_blocks_host
 LOCAL_MODULE_TAGS := optional
 
 include $(BUILD_HOST_SHARED_LIBRARY)
@@ -69,11 +69,11 @@ include $(BUILD_HOST_SHARED_LIBRARY)
 
 include $(CLEAR_VARS)
 
-LOCAL_SRC_FILES := $(libext2_uuid_src_files)
-LOCAL_C_INCLUDES := $(libext2_uuid_c_includes)
-LOCAL_CFLAGS := $(libext2_uuid_cflags)
+LOCAL_SRC_FILES := $(libext2_uuid_blocks_src_files)
+LOCAL_C_INCLUDES := $(libext2_uuid_blocks_c_includes)
+LOCAL_CFLAGS := $(libext2_uuid_blocks_cflags)
 LOCAL_STATIC_LIBRARIES := libc
-LOCAL_MODULE := libext2_uuid_static
+LOCAL_MODULE := libext2_uuid_blocks_static
 LOCAL_MODULE_TAGS := optional
 LOCAL_PRELINK_MODULE := false
 
@@ -82,10 +82,10 @@ include $(BUILD_STATIC_LIBRARY)
 
 include $(CLEAR_VARS)
 
-LOCAL_SRC_FILES := $(libext2_uuid_src_files)
-LOCAL_C_INCLUDES := $(libext2_uuid_c_includes)
-LOCAL_CFLAGS := $(libext2_uuid_cflags)
-LOCAL_MODULE := libext2_uuid_host
+LOCAL_SRC_FILES := $(libext2_uuid_blocks_src_files)
+LOCAL_C_INCLUDES := $(libext2_uuid_blocks_c_includes)
+LOCAL_CFLAGS := $(libext2_uuid_blocks_cflags)
+LOCAL_MODULE := libext2_uuid_blocks_host
 LOCAL_MODULE_TAGS := optional
 
 include $(BUILD_HOST_STATIC_LIBRARY)

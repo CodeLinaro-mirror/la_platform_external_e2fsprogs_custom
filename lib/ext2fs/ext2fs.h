@@ -49,6 +49,7 @@ extern "C" {
 #include <sys/types.h>
 #endif
 
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -78,6 +79,23 @@ typedef __u32 __bitwise		ext2_off_t;
 typedef __u64 __bitwise		ext2_off64_t;
 typedef __s64 __bitwise		e2_blkcnt_t;
 typedef __u32 __bitwise		ext2_dirhash_t;
+
+#define MAX_BLK_LIST_ENTRIES (0x1000)
+
+#pragma pack (push, block_mapping, 1)
+
+typedef struct {
+	__u64 location;    // in bytes
+	__u32 len; // in bytes
+} blk_list_entry;
+
+typedef struct {
+	blk_list_entry blk_list[MAX_BLK_LIST_ENTRIES];
+	__u32 num_entries;
+} blk_list;
+#pragma pack (pop, block_mapping)
+
+
 
 #if EXT2_FLAT_INCLUDES
 #include "com_err.h"

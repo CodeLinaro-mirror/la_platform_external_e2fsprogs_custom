@@ -1427,6 +1427,8 @@ static struct ext2_qcow2_hdr *check_qcow2_image(int *fd, char *name)
 	return qcow2_read_header(*fd);
 }
 
+extern blk_list meta_data_block_list;
+
 int main (int argc, char ** argv)
 {
 	int c;
@@ -1444,6 +1446,8 @@ int main (int argc, char ** argv)
 	int ignore_rw_mount = 0;
 	int check = 0;
 	struct stat st;
+	FILE *block_list_file;
+	size_t written_objects;
 
 #ifdef ENABLE_NLS
 	setlocale(LC_MESSAGES, "");
@@ -1502,7 +1506,7 @@ int main (int argc, char ** argv)
 	if (optind == argc - 1 &&
 	    (source_offset || dest_offset))
 		    move_mode = 1;
-	else if (optind != argc - 2 )
+	else if (optind != argc - 3 )
 		usage();
 
 	if (all_data && !img_type) {
@@ -1652,6 +1656,18 @@ skip_device:
 		printf(_("%d blocks already contained the data to be copied.\n"),
 		       skipped_blocks);
 
+	block_list_file=fopen(argv[optind+2], "w");
+	if (NULL == block_list_file){
+		exit(1);
+	}
+
+	written_objects = fwrite(&meta_data_block_list, sizeof(blk_list),1, block_list_file);
+	if(written_objects < 1){
+		exit(1);
+	}
+
+	fclose(block_list_file);
+
 out:
 	if (header)
 		free(header);
@@ -1659,4 +1675,5 @@ out:
 		close(qcow2_fd);
 	remove_error_table(&et_ext2_error_table);
 	return ret;
+
 }

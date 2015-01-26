@@ -62,6 +62,8 @@
 #include "ext2_fs.h"
 #include "ext2fs.h"
 
+blk_list meta_data_block_list = {0};
+
 /*
  * For checking structure magic numbers...
  */
@@ -171,6 +173,11 @@ static errcode_t raw_read_blk(io_channel channel,
 	size = (count < 0) ? -count : count * channel->block_size;
 	data->io_stats.bytes_read += size;
 	location = ((ext2_loff_t) block * channel->block_size) + data->offset;
+
+	meta_data_block_list.blk_list[meta_data_block_list.num_entries].location = location;
+	meta_data_block_list.blk_list[meta_data_block_list.num_entries].len = size;
+	meta_data_block_list.num_entries++;
+
 	if (ext2fs_llseek(data->dev, location, SEEK_SET) != location) {
 		retval = errno ? errno : EXT2_ET_LLSEEK_FAILED;
 		goto error_out;
